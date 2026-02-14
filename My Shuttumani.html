@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Story | Arshad & Suhaira</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #fffafb; overflow-x: hidden; scroll-behavior: smooth; }
+        .cursive { font-family: 'Dancing Script', cursive; }
+        
+        /* --- HERO & GENERAL STYLING --- */
+        .hero-bg {
+            background-image: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0)), 
+                              url('https://res.cloudinary.com/dhnjwiyzn/image/upload/v1770966001/Su_kdikrq.png');
+            background-size: cover; background-position: center; background-attachment: fixed;
+        }
+
+        .emoji-bg {
+            position: absolute; top: -10%; font-size: 24px; animation: fall linear infinite;
+            z-index: 5; opacity: 0.8; pointer-events: none;
+        }
+        @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+
+        /* --- STORY MODE STYLING --- */
+        .torn-paper {
+            background: #fffdfa; position: relative; padding: 2rem; box-shadow: 2px 5px 15px rgba(0,0,0,0.05);
+            clip-path: polygon(0% 2%, 5% 0%, 10% 2%, 15% 0%, 20% 2%, 25% 0%, 30% 2%, 35% 0%, 40% 2%, 45% 0%, 50% 2%, 55% 0%, 60% 2%, 65% 0%, 70% 2%, 75% 0%, 80% 2%, 85% 0%, 90% 2%, 95% 0%, 100% 2%, 100% 98%, 95% 100%, 90% 98%, 85% 100%, 80% 98%, 75% 100%, 70% 98%, 65% 100%, 60% 98%, 55% 100%, 50% 98%, 45% 100%, 40% 98%, 35% 100%, 30% 98%, 25% 100%, 20% 98%, 15% 100%, 10% 98%, 5% 100%, 0% 98%);
+        }
+        .polaroid {
+            background: white; padding: 12px 12px 40px 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transform: rotate(var(--r)); transition: all 0.5s ease;
+        }
+        .tape {
+            position: absolute; top: -15px; left: 50%; transform: translateX(-50%);
+            width: 100px; height: 30px; background: rgba(244, 63, 94, 0.2); backdrop-filter: blur(2px); z-index: 5;
+        }
+        .big-number {
+            font-size: 8rem; line-height: 1; font-weight: 800; color: rgba(244, 63, 94, 0.08);
+            position: absolute; top: -50px; left: -20px; z-index: -1;
+        }
+        .reveal { opacity: 0; transform: translateY(50px); transition: all 1s ease-out; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* --- INFINITE CLOUD GALLERY ENGINE --- */
+        .zoom-container { height: 1000vh; position: relative; background: #fffafb; }
+        .zoom-sticky { position: sticky; top: 0; width: 100%; height: 100vh; overflow: hidden; perspective: 2000px; }
+        .zoom-world { position: absolute; width: 100%; height: 100%; transform-style: preserve-3d; will-change: transform; }
+        
+        .gallery-photo {
+            position: absolute; background: white; padding: 6px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, opacity 1s ease; cursor: pointer; opacity: 0;
+        }
+        .gallery-photo.loaded { opacity: 1; }
+
+        @keyframes floatAir {
+            0% { transform: translate3d(-50%, -50%, var(--z)) translate(0, 0); }
+            33% { transform: translate3d(-50%, -50%, var(--z)) translate(15px, -20px); }
+            66% { transform: translate3d(-50%, -50%, var(--z)) translate(-20px, 15px); }
+            100% { transform: translate3d(-50%, -50%, var(--z)) translate(0, 0); }
+        }
+        .floating { animation: floatAir var(--speed) ease-in-out infinite; }
+
+        /* --- LIGHTBOX --- */
+        #lightbox {
+            display: none; position: fixed; inset: 0; background: rgba(15, 10, 12, 0.95);
+            z-index: 10000; flex-direction: column; align-items: center; justify-content: center;
+            backdrop-filter: blur(20px); opacity: 0; transition: opacity 0.4s ease;
+        }
+        #lightbox.active { opacity: 1; display: flex; }
+        #lightboxImg { max-width: 90%; max-height: 75vh; border: 4px solid white; transform: scale(0.9); transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        #lightbox.active #lightboxImg { transform: scale(1); }
+
+        #no-button { transition: all 0.2s ease; position: absolute; }
+    </style>
+</head>
+<body class="text-slate-800 bg-[#fdf2f4]" onclick="startMusic()" onscroll="startMusic()">
+
+    <audio id="bgMusic"></audio>
+
+    <div class="fixed top-6 right-6 z-[11000]">
+        <button onclick="toggleMusic(event)" class="bg-white/90 backdrop-blur p-4 rounded-full shadow-lg border border-rose-100 transition-transform hover:scale-110">
+            <span id="musicIcon" class="text-xl">🎵</span>
+        </button>
+    </div>
+
+    <section id="hero" class="relative h-screen w-full flex flex-col items-center justify-center text-center overflow-hidden hero-bg">
+        <div class="z-10 px-4 text-white">
+            <h1 class="text-6xl md:text-8xl font-bold mb-4 drop-shadow-lg">Hi <span class="text-yellow-400">shumoluuu </span></h1>
+            <p class="cursive text-3xl md:text-4xl drop-shadow-md">This is our story...</p>
+            <div class="mt-20 animate-bounce text-rose-200 text-3xl">↓</div>
+        </div>
+    </section>
+
+    <div class="max-w-6xl mx-auto px-6 py-32 space-y-60">
+        <div class="reveal relative flex flex-col md:flex-row items-center gap-16">
+            <div class="w-full md:w-1/2 relative">
+                <div class="tape"></div>
+                <div class="polaroid" style="--r: -2deg">
+                    <img src="https://lh3.googleusercontent.com/pw/AP1GczMpAFFC-jGapbCK6K87KqOw25xVPKAXBzUEzRGQkrpDf96ueiM4POXFClzJi3WoBaBeVUWYh2bWaaVyzh28YP-_unIVsa3vGKJWCz9mzRD58_5ZweS4=w2400" class="w-full h-80 object-cover rounded-sm">
+                </div>
+            </div>
+            <div class="w-full md:w-1/2 relative">
+                <span class="big-number">1</span>
+                <div class="torn-paper">
+                    <h3 class="text-3xl font-bold text-rose-500 mb-4">How it started</h3>
+                    <p class="text-lg text-slate-600 leading-relaxed italic">"Distance is not for the fearful, it is for the bold. It is for those who are willing to spend a lot of time alone in exchange for a little time with the one they love."</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="reveal relative flex flex-col md:flex-row-reverse items-center gap-16">
+            <div class="w-full md:w-1/2 relative">
+                <div class="tape"></div>
+                <div class="polaroid" style="--r: 2deg">
+                    <img src="https://lh3.googleusercontent.com/pw/AP1GczMYgX_8OFEt2yMZ78D8A7jckVJDpzjfJdiXy4gOhusjqMkDfonNK_6yKTcLixL-YJRi7Q9oKNAyya0H0K-t5ofSfSqioRk_BeIw1LcJp4Gq-1_1EAFN=w2400" class="w-full h-80 object-cover rounded-sm">
+                </div>
+            </div>
+            <div class="w-full md:w-1/2 relative">
+                <span class="big-number" style="left: auto; right: -20px;">2</span>
+                <div class="torn-paper">
+                    <h3 class="text-3xl font-bold text-rose-500 mb-4 text-right">My queen</h3>
+                    <p class="text-lg text-slate-600 leading-relaxed text-right"></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="reveal relative flex flex-col md:flex-row items-center gap-16">
+            <div class="w-full md:w-1/2 relative">
+                <div class="tape"></div>
+                <div class="polaroid" style="--r: -2deg">
+                    <img src="https://lh3.googleusercontent.com/pw/AP1GczNIdZLPPqXyB7kzEPrUoxuPl2_BOJfHQZWemKomc6lxJzPnvbzIqwCg5w7yPtJZfkKiiaE72StqKj_Vm63IVpmfy3M0TnpjZHDOSJ37RfWgEPDvCBvN=w2400" class="w-full h-80 object-cover rounded-sm">
+                </div>
+            </div>
+            <div class="w-full md:w-1/2 relative">
+                <span class="big-number">1</span>
+                <div class="torn-paper">
+                    <h3 class="text-3xl font-bold text-rose-500 mb-4">The promise we got</h3>
+                    <p class="text-lg text-slate-600 leading-relaxed italic"></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="reveal relative flex flex-col md:flex-row-reverse items-center gap-16">
+            <div class="w-full md:w-1/2 relative">
+                <div class="tape"></div>
+                <div class="polaroid" style="--r: 2deg">
+                    <img src="https://lh3.googleusercontent.com/pw/AP1GczNOEv5_0VZ70u0PLgmdzQaI9USAsguhILUqf9VwB4zSX9rug0STzFHpvX8MTmqzHvu5rjefYNNdoRrvBQsxkBw9Pfctq2Gb1pSuD4xOUC6KQXbMqh5_=w2400" class="w-full h-80 object-cover rounded-sm">
+                </div>
+            </div>
+            <div class="w-full md:w-1/2 relative">
+                <span class="big-number" style="left: auto; right: -20px;">2</span>
+                <div class="torn-paper">
+                    <h3 class="text-3xl font-bold text-rose-500 mb-4 text-right">The cherished day </h3>
+                    <p class="text-lg text-slate-600 leading-relaxed text-right"></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="reveal relative flex flex-col md:flex-row items-center gap-16">
+            <div class="w-full md:w-1/2 relative">
+                <div class="tape"></div>
+                <div class="polaroid" style="--r: -2deg">
+                    <img src="https://lh3.googleusercontent.com/pw/AP1GczO5BLzDgDFPHtxmGAEGaNfEXK1n4q_dfapMS8ENu6HWfqitg-M_1OMZhP_9jhbi0Yj2IPBZMmEWNOIu2G0oTUbYYmowbVeJCXMzEGwC0GXYp_j3kpCB=w2400" class="w-full h-80 object-cover rounded-sm">
+                </div>
+            </div>
+            <div class="w-full md:w-1/2 relative">
+                <span class="big-number">1</span>
+                <div class="torn-paper">
+                    <h3 class="text-3xl font-bold text-rose-500 mb-4">First car date for my birthday</h3>
+                    <p class="text-lg text-slate-600 leading-relaxed italic"></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="reveal relative flex flex-col md:flex-row-reverse items-center gap-16">
+            <div class="w-full md:w-1/2 relative">
+                <div class="tape"></div>
+                <div class="polaroid" style="--r: 2deg">
+                    <img src="https://lh3.googleusercontent.com/pw/AP1GczNeEMLuMNqiqodH2IXWEMZ712kEf8uZs-L9HKQHI0dlhr9gLetMQxiuGPJrr-oxoedw3HHMSmolaCEqmCAwA0R4O50A-Jn-CtVc0-tg8YKRagfpnfRF=w2400" class="w-full h-80 object-cover rounded-sm">
+                </div>
+            </div>
+            <div class="w-full md:w-1/2 relative">
+                <span class="big-number" style="left: auto; right: -20px;">2</span>
+                <div class="torn-paper">
+                    <h3 class="text-3xl font-bold text-rose-500 mb-4 text-right">Your first gift to me</h3>
+                    <p class="text-lg text-slate-600 leading-relaxed text-right"></p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="reveal relative flex flex-col md:flex-row items-center gap-16">
+            <div class="w-full md:w-1/2 relative">
+                <div class="tape"></div>
+                <div class="polaroid" style="--r: -2deg">
+                    <img src="https://lh3.googleusercontent.com/pw/AP1GczMQ8hqbEddDIqDKgjjrMDehnk9f1LIncHGY77nLrHV641cup7cOUvjEr1XxtyRf6bdG1BFfRcRFyAaUOlXZn_DwuZeDtkpKXey1dksvXZnE99scJp5j=w2400" class="w-full h-80 object-cover rounded-sm">
+                </div>
+            </div>
+            <div class="w-full md:w-1/2 relative">
+                <span class="big-number">1</span>
+                <div class="torn-paper">
+                    <h3 class="text-3xl font-bold text-rose-500 mb-4">Meeting yyour parents</h3>
+                    <p class="text-lg text-slate-600 leading-relaxed italic"></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="reveal relative flex flex-col md:flex-row-reverse items-center gap-16">
+            <div class="w-full md:w-1/2 relative">
+                <div class="tape"></div>
+                <div class="polaroid" style="--r: 2deg">
+                    <img src="https://lh3.googleusercontent.com/pw/AP1GczNna7vr3Nms0Jvx7vp4myOF5Xu3NQh3HiDDS4HeFo7HX6vgV3KWxfaa-YjbX0XKCi65aONsxt5Pv2LBHd58yDdsW30K8ETBvhxdPZ_KUe2AYBHKSHxs=w2400" class="w-full h-80 object-cover rounded-sm">
+                </div>
+            </div>
+            <div class="w-full md:w-1/2 relative">
+                <span class="big-number" style="left: auto; right: -20px;">2</span>
+                <div class="torn-paper">
+                    <h3 class="text-3xl font-bold text-rose-500 mb-4 text-right">Our first night together</h3>
+                    <p class="text-lg text-slate-600 leading-relaxed text-right">May be 😝</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="reveal relative flex flex-col md:flex-row items-center gap-16">
+            <div class="w-full md:w-1/2 relative">
+                <div class="tape"></div>
+                <div class="polaroid" style="--r: -2deg">
+                    <img src="https://lh3.googleusercontent.com/pw/AP1GczNKlCuta4UPBX9VBatoUWGsU2jtlA7Enmkrr588ZVQVa5M5SUhTDD1HPJyev0My76QGxSor85ZXWjKgomVjuW_rPMWjdl-oAdLnwZkaS3r46a5JvdwO=w2400" class="w-full h-80 object-cover rounded-sm">
+                </div>
+            </div>
+            <div class="w-full md:w-1/2 relative">
+                <span class="big-number">1</span>
+                <div class="torn-paper">
+                    <h3 class="text-3xl font-bold text-rose-500 mb-4">our first trip </h3>
+                    <p class="text-lg text-slate-600 leading-relaxed italic"></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="reveal relative flex flex-col md:flex-row-reverse items-center gap-16">
+            <div class="w-full md:w-1/2 relative">
+                <div class="tape"></div>
+                <div class="polaroid" style="--r: 2deg">
+                    <img src="https://lh3.googleusercontent.com/pw/AP1GczOAqajhJd1CgccMU0HE5gb7_ezGcJdxL1rnak4NTaHvnddgz39FU6Snzw3zCXR5JrA0vL0GatkW9FL2M5rQxWFuKR6TUAyw_sVwNSi6E2uBKUsPHJG3=w2400" class="w-full h-80 object-cover rounded-sm">
+                </div>
+            </div>
+            <div class="w-full md:w-1/2 relative">
+                <span class="big-number" style="left: auto; right: -20px;">2</span>
+                <div class="torn-paper">
+                    <h3 class="text-3xl font-bold text-rose-500 mb-4 text-right">Meeting my parents first time</h3>
+                    <p class="text-lg text-slate-600 leading-relaxed text-right"></p>
+                </div>
+            </div>
+        </div>
+
+        <p>4 Years of growing together, even while apart.
+
+52 Months of late-night calls and PhD progress cheers.
+
+228 Weeks of counting down the days until we meet again.
+
+1,597 Days of choosing you, over and over.
+
+38,328 Hours of dreaming about our wedding reception in 2027.
+
+2,299,680 Minutes of building our future, pixel by pixel.
+
+137,980,800 Seconds of unconditional love.
+
+...and yet, shumoluuu, it still feels like the very first day.</p>
+
+    </div>
+
+    <div class="zoom-container">
+        <h2 class="cursive text-5xl text-rose-500 text-center pt-20 absolute w-full z-50">Our Infinite Memories</h2>
+        <div class="zoom-sticky">
+            <div id="zoomWorld" class="zoom-world"></div>
+        </div>
+    </div>
+
+    <section class="h-screen flex flex-col items-center justify-center bg-white relative">
+        <h2 class="text-5xl md:text-7xl font-bold mb-16 text-center">Will you be my <br><span class="text-rose-500">Valentine?</span></h2>
+        <div class="flex gap-12 h-20 items-center justify-center w-full max-w-md relative">
+            <button onclick="document.getElementById('finalOverlay').classList.remove('hidden')" class="bg-rose-500 text-white px-12 py-4 rounded-full font-bold text-xl shadow-xl hover:scale-110 transition-transform z-20">YES</button>
+            <button id="no-button" class="bg-slate-100 text-slate-400 px-10 py-3 rounded-full border border-slate-200 z-20">No</button>
+        </div>
+    </section>
+
+    <div id="lightbox" onclick="closeLightbox()">
+        <button class="absolute top-8 right-8 text-white text-xl uppercase tracking-widest bg-rose-500/20 px-6 py-2 rounded-full border border-white/20 hover:bg-rose-500 transition-all">Close &times;</button>
+        <div class="lightbox-content" onclick="event.stopPropagation()">
+            <img id="lightboxImg" src=""><p id="lightboxCaption" class="mt-8 text-3xl cursive text-rose-300 text-center drop-shadow-lg"></p>
+        </div>
+    </div>
+
+    <div id="finalOverlay" class="hidden fixed inset-0 bg-white z-[20000] flex flex-col items-center justify-center text-center p-10">
+        <h2 class="text-7xl cursive text-rose-500 mb-6">I Love You!</h2>
+        <p class="text-2xl text-slate-600 italic">"I'm building our world, pixel by pixel."</p>
+        <div class="mt-12 text-6xl">💖✨💍</div>
+        <button onclick="location.reload()" class="mt-16 text-slate-300 text-xs tracking-widest uppercase underline">Explore Forever</button>
+    </div>
+
+    <script>
+        // --- 1. PLAYLIST CONFIGURATION ---
+        const playlist = [
+            "https://res.cloudinary.com/dhnjwiyzn/video/upload/v1770982090/Puthu_Mazha_BGM_From_Sarvam_Maya_-_Prazz_Mu6_wnzs9l.mp3",
+            "ADD_YOUR_SECOND_SONG_URL_HERE.mp3",
+            "ADD_YOUR_THIRD_SONG_URL_HERE.mp3"
+        ];
+        let currentSongIndex = 0;
+        let musicStarted = false;
+        const m = document.getElementById('bgMusic');
+        const mIcon = document.getElementById('musicIcon');
+
+        function startMusic() {
+            if (!musicStarted) {
+                m.src = playlist[currentSongIndex];
+                m.play().then(() => {
+                    musicStarted = true;
+                    mIcon.innerText = '💿';
+                }).catch(e => console.log("Waiting for user interaction..."));
+            }
+        }
+
+        m.onended = function() {
+            currentSongIndex = (currentSongIndex + 1) % playlist.length;
+            m.src = playlist[currentSongIndex];
+            m.play();
+        };
+
+        function toggleMusic(e) {
+            e.stopPropagation();
+            if (m.paused) {
+                m.play(); mIcon.innerText = '💿';
+            } else {
+                m.pause(); mIcon.innerText = '🎵';
+            }
+        }
+
+        // --- 2. CLOUD GALLERY DATA ---
+        const cloudPhotos = [
+            { url: 'https://lh3.googleusercontent.com/pw/AP1GczMdKNqY4Nn8-49VuHh04-kYASKJWlJw_g-2IaXF4rJf25QWxq4JzMwoUyXStt-sY-1gbqokHPeEU8WqzeE0NbBvsIuEkCVMroQEvx_izi3ToYRnCgo1=w2400', cap: 'Our first meet' },
+            { url: 'https://lh3.googleusercontent.com/pw/AP1GczNmDSeYP_fVplr4kgsXdLype_Y6tsd1JBgxFZFED0-eUl9PgC3srd4LtUcVL2z_PBxOXGPCIIgPdGbFfVSAzGz-o0eC8r0oyq9HgyqqEqs-h5QKltYF=w2400', cap: 'my first birthday with you' },
+            { url: 'https://lh3.googleusercontent.com/pw/AP1GczMRjnpIvC0dnJzTcrG1dhj0eeoCMDC1tHkP_3cA30A3_GTAlT0xi5LEDPSt7Hj62hQcnhyYYAkrbFO8IPbuoymHljVxt3zPzpFw8GGgs7DXJ7Cb1dXq=w2400', cap: 'Your first kiss' },
+            { url: 'https://lh3.googleusercontent.com/pw/AP1GczMUfcLL05pLnRoO_1eC2AOOXKwuwmKh9LvBG43dmViTLGUIFbbj9UdEhw7PDIsO4Yc_85KXI7HtbwNYGj-LhF1LupcOlWpxj72BxMC4_JyNbx7-bAHN=w2400', cap: 'Our first night at Aligarh' },
+            { url: 'https://lh3.googleusercontent.com/pw/AP1GczOOWvf1GWKwtT8F3HWM-GyY6K7YEtmiB3ntL9nNkNrimzwVvhOLhdlRDj3-aKQm9FLLMe-BkW7A14NDRNGrhlhhJzFceoAsFK6IhATS_RtzR-VVX16L=w2400', cap: 'Again at same place were we met' },
+            { url: 'https://lh3.googleusercontent.com/pw/AP1GczNEhw5Uikav_FMrFz7lRsCUu7FpuFrLAq0iSdX6S5YIR1YyG7OQBr7p33FAiNO9Gu1i-JpD1Uprp2YT2m8iE_LkjYrE7aQlqWa_vnvo7iIgmJzfDJoi=w2400', cap: 'my first birthday with you' },
+            { url: 'https://lh3.googleusercontent.com/pw/AP1GczOBuHJlFNP1VA9xeiUQ4BqRo2Ip1w4gu_8GBAsmEKKcInk6AvUv6OekSGCgQH6SbPnYOGcBmcbgqEKpctuQBJ7Xfscd3Q8trpYEjfhiwhMlfqi0gczG=w2400', cap: 'My Mumthas and Your Shajahan' },
+            { url: 'https://lh3.googleusercontent.com/pw/AP1GczOudoYf8oS2Hkj3g5Q5sGr7shkiHjQlkQIjraU6zR6EDuYiDemB_8ggxgGjv9QMnbP9hnmM2Z3u9RFhw4ZongxYmKC5n-RByfl2614ivSffsuXbryr2=w2400', cap: 'unexpected train meet' },
+            { url: 'https://lh3.googleusercontent.com/pw/AP1GczO2ojTPz5Z7CeYePk5QdYXC4uOD_I9NaXsXAOCuLoJXJEkrr47pEm5sGIGJ_arBHYKuepuf8DzaWGT4O0uKuWmVyWrkEOY2fr1fMQJ4RbQOplpqSqxd=w2400', cap: '2 souls Exploring Rajasthan' },
+            { url: 'https://lh3.googleusercontent.com/pw/AP1GczM5KKsCc9VDdJsdSIi50jzeKPRtaRvQSzedxgrf0cyqPT2yxGkhjJ6ZyrNdxc1XaKEVKUjZydR6EjeaF_c3J1_sO08QbuNFer2sgQsNJxPeG0FIyFQh=w2400', cap: 'At ajmeer' },
+            { url: 'https://lh3.googleusercontent.com/pw/AP1GczMIIjuGwrrzAD6Qo6oquXsjQVdlAm6FBf9q1d6103m59oaXw7hmoWN5dBxTL7b3FZWw7ffCtwB_csXOaSwtTEs0Nr5GjEXYXetoXsx-akkXPfa-pzpn=w2400', cap: 'and you stayed forever' },
+            { url: 'https://lh3.googleusercontent.com/pw/AP1GczOFfdjkTcaEOxzILNLbJl3-nH9aYhJ2LFbrUGPBF9dk95b-gAw80m7YTAexuJ-ElORtL8VLoQvGYTQnr1Ibnn-8YTZOxgaGAsOs9Xt5F0d-rPhy3CrG=w2400', cap: 'Everything we did' },
+            { url: 'https://lh3.googleusercontent.com/pw/AP1GczMu9x2nNh-pwsgKpKvQ-4GE9eqdgsJkxsSNFXlfIWZjctoQFxY7B5RiuHvo0jc3_5f8g7w93WtC596_v2I1kDsM5BOaZmy1BuyaWQEsv_44cglSSfNu=w2400', cap: 'Me from 2001 and you from 1999' },
+            { url: 'https://lh3.googleusercontent.com/pw/AP1GczMu9x2nNh-pwsgKpKvQ-4GE9eqdgsJkxsSNFXlfIWZjctoQFxY7B5RiuHvo0jc3_5f8g7w93WtC596_v2I1kDsM5BOaZmy1BuyaWQEsv_44cglSSfNu=w2400', cap: 'Me from 2001 and you from 1999' },
+
+            
+        ];
+
+        // --- 2. CLOUD GALLERY ENGINE ---
+        const world = document.getElementById('zoomWorld');
+        function initCloud() {
+            for(let i = 0; i < 40; i++) {
+                const data = cloudPhotos[i % cloudPhotos.length];
+                const div = document.createElement('div');
+                div.className = 'gallery-photo floating';
+                const x = (Math.random() - 0.5) * 190, y = (Math.random() - 0.5) * 190, z = -Math.random() * 5000;
+                const speed = (Math.random() * 8 + 8) + 's', size = 200 + Math.random() * 300;
+                div.style.left = `calc(50% + ${x}%)`; div.style.top = `calc(50% + ${y}%)`; div.style.width = `${size}px`;
+                div.style.setProperty('--z', `${z}px`); div.style.setProperty('--speed', speed);
+                div.style.transform = `translate3d(-50%, -50%, ${z}px)`; div.style.zIndex = Math.floor(5000 + z);
+                div.innerHTML = `<img src="${data.url}" class="w-full h-full object-cover rounded-sm">`;
+                div.onclick = (e) => { e.stopPropagation(); openLightbox(data.url, data.cap); };
+                world.appendChild(div);
+                setTimeout(() => div.classList.add('loaded'), i * 190);
+            }
+        }
+        initCloud();
+
+        window.addEventListener('scroll', () => {
+            document.querySelectorAll('.reveal').forEach(el => {
+                if (el.getBoundingClientRect().top < window.innerHeight * 0.8) el.classList.add('active');
+            });
+            const zoomContainer = document.querySelector('.zoom-container');
+            const rect = zoomContainer.getBoundingClientRect();
+            const scrollPercent = -rect.top / (rect.height - window.innerHeight);
+            if (scrollPercent >= 0 && scrollPercent <= 1) {
+                world.style.transform = `translateZ(${scrollPercent * 2500}px)`;
+            }
+        });
+
+        function openLightbox(u, c) {
+            const lb = document.getElementById('lightbox');
+            document.getElementById('lightboxImg').src = u;
+            document.getElementById('lightboxCaption').innerText = c;
+            lb.style.display = 'flex'; setTimeout(() => lb.classList.add('active'), 10);
+        }
+        function closeLightbox() {
+            const lb = document.getElementById('lightbox');
+            lb.classList.remove('active'); setTimeout(() => { lb.style.display = 'none'; }, 400);
+        }
+
+        const noBtn = document.getElementById('no-button');
+        noBtn.addEventListener('mouseover', () => {
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = Math.random() * (window.innerWidth - 100) + 'px';
+            noBtn.style.top = Math.random() * (window.innerHeight - 50) + 'px';
+        });
+
+        setInterval(() => {
+            const ems = ['💕', '🤍', '💗', '💖'], e = document.createElement('div');
+            e.className = 'emoji-bg'; e.innerHTML = ems[Math.floor(Math.random() * ems.length)];
+            e.style.left = Math.random() * 100 + 'vw'; e.style.animationDuration = (Math.random() * 2 + 3) + 's';
+            document.body.appendChild(e); setTimeout(() => e.remove(), 5000);
+        }, 500);
+    </script>
+</body>
+</html>
